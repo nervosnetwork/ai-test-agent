@@ -4,16 +4,49 @@ For an explicitly requested security review of a cross-component PR, map the
 changed producer-consumer contracts as described in `security-review.md`.
 Ordinary PR impact analysis does not automatically authorize a security audit.
 
+## Existing-coverage sufficiency and criticality
+
+Before designing new Cases, opening a test PR or requesting extra tests from a PR author, inspect the
+PR's own tests, existing regression suites and verified run/CI results so already-covered behavior is
+not overlooked.
+
+- **Close without new Cases or a PR when existing coverage suffices:** if no reproducible bug or
+  behavioral regression is found, existing regression tests sufficiently cover the core fix and
+  realistic usage paths, and no material boundary or cross-component gap remains (only `Low`/`Info`
+  malformed-input edge cases, doc nits or optional assertions under existing guards):
+  - Do not add new Cases or open a test PR.
+  - Do not post non-blocking test-addition requests on the upstream PR.
+  - Post one concise comment on the **linked PR tracking task** (when authorized) recording the
+    verified PR/commit SHA, the existing regression/CI basis, the verdict that existing regression
+    tests sufficiently cover the core fix with no merge blocker and no new Cases/PR needed, and any
+    `Low`/`Info` observations kept internally as non-blocking.
+- **Grade criticality and distinguish blockers from optional improvements:** label every reported
+  issue or coverage gap explicitly:
+  - `Critical` / `High` (blocker): reproducible bug, data/funds/consensus corruption, broken core
+    fix, or a core behavior change with no regression coverage.
+  - `Medium` (actionable): realistic usage defect, material integration/boundary blind spot, or
+    meaningful contract mismatch.
+  - `Low` (non-blocking): malformed/unrealistic input or doc/consistency nit; record internally by
+    default rather than opening a test PR or nudging the upstream author.
+  - `Info` (optional): extra boundary coverage where protection already exists; do not open a PR or
+    comment upstream.
+- **Upstream PR hygiene:** open new test PRs or comment on an upstream PR only for reproducible bugs,
+  realistic usage scenarios or material missing coverage (`Critical`/`High`/`Medium`). Re-check all
+  PR test files before commenting, state upfront whether any item blocks merge, and avoid reporting
+  low-impact edge cases after every fix.
+
 ## Default: compact impact review
 
-Reuse the known checkout and revision; inspect the diff summary, affected behavior and existing cases.
-State which changed behavior is testable under the project's Case preferences
-([case-preferences.md](case-preferences.md)) before listing Cases; the rest is reported, not designed.
-Read only needed source ranges. Update selected reviews with scope/source, a short before → after note,
-required Spec → 测试树 → 用例 and changed rows using `templates/test-review.md`. Validate the
-selected design and mark unread branches and resume points. Complete B design review before G1,
-then use the first-Case G2 in [workflow-gates.md](workflow-gates.md) if automation was requested.
-An impact-only question needs a short answer, not new review files or a B call.
+Reuse the known checkout and revision; inspect the diff summary, affected behavior, PR tests and
+existing cases. Apply the sufficiency gate above first: if existing regression tests already cover
+the core fix with no material gap, close on the linked tracking task without creating review files,
+a B call or a test PR. Otherwise, state which changed behavior is testable under the project's Case
+preferences ([case-preferences.md](case-preferences.md)) before listing Cases; the rest is reported,
+not designed. Read only needed source ranges. Update selected reviews with scope/source, a short
+before → after note, required Spec → 测试树 → 用例 and changed rows using `templates/test-review.md`.
+Validate the selected design and mark unread branches and resume points. Complete B design review
+before G1, then use the first-Case G2 in [workflow-gates.md](workflow-gates.md) if automation was
+requested. An impact-only question needs a short answer, not new review files or a B call.
 Do not hash a whole workspace or create full-flow reports for this path. Use `execution-evidence.md`
 for requested runner receipts; a compact receipt is not full-PR acceptance or independent coverage review.
 

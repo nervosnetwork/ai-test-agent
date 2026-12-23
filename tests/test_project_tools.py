@@ -460,6 +460,24 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn('CODE_DIR_NAMES = {"case", "tests", "benchmarks", "targets"}', checker)
         self.assertIn("default=PROJECT_ROOT", checker)
 
+    def test_pr_sufficiency_closeout_and_criticality_discipline(self) -> None:
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        pr_analysis = (ROOT / "references" / "pr-analysis.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "references" / "workflow.md").read_text(encoding="utf-8")
+        security = (ROOT / "references" / "security-review.md").read_text(encoding="utf-8")
+        agents = (ROOT / "assets" / "repo-tests" / "root" / "AGENTS.md").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("skip new Cases/PRs", skill)
+        self.assertIn("grade criticality", skill)
+        self.assertIn("## Existing-coverage sufficiency and criticality", pr_analysis)
+        self.assertIn("Do not add new Cases or open a test PR", pr_analysis)
+        self.assertIn("linked PR tracking task", pr_analysis)
+        self.assertIn("Sufficiency closeout", workflow)
+        self.assertIn("no new Cases/PR needed", security)
+        self.assertIn("skip new Cases/PRs", agents)
+
 
 if __name__ == "__main__":
     unittest.main()
