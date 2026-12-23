@@ -24,6 +24,7 @@ address findings, then present G1 for design review. After approval, implement o
 and present G2 for standards confirmation. Then finish remaining confirmed Cases, runs and fixes
 without per-Case or final human gates. End-to-end scope authorization is not either gate's approval.
 Map-only requests stop at the map; unknown business rules block dependent Cases only.
+If existing regression tests cover a PR's core fix, skip new Cases/PRs and sync that verdict to the linked task (`docs/ai-test-agent/pr-analysis.md`).
 
 Use `templates/test-review.md` reader-first: 导读 and 需要你决定 lead, then 用例, 测试树 and Spec with
 sourced rules, linked leaves and stable IDs.

@@ -5,6 +5,7 @@ Choose one route for the declared scope, without automatically expanding into ne
 
 | Request | Route | Completion |
 | --- | --- | --- |
+| PR fix already covered by existing regression tests | Sufficiency closeout | Verify the PR's existing regression tests and CI/run results; skip new Cases and test PRs, and sync a concise "core fix covered, no new Cases needed" comment to the linked PR tracking task ([pr-analysis.md](pr-analysis.md)). |
 | Propose a map, review cases, or stop for review | Review-only | Stop at the requested map; for Case design, finish all selected documents and B review before the user's G1 review. |
 | Review then implement/validate/synchronize | Two gates, then end-to-end | Complete G1; implement only the first Case for G2 standards confirmation; then finish the remaining confirmed scope automatically. |
 | Continue an already confirmed scope or intent-preserving maintenance | End-to-end continuation | Reuse G1/G2 confirmations; implement, check and synchronize without repeating them. |

@@ -13,34 +13,35 @@ Case ID = Test Point ID. Preserve IDs; no duplicate case/status ledgers.
 - Complete the requested scope through the two gates. Do not automatically continue to the next interface.
 - Use [workflow](references/workflow.md) for scope and authorization; end-to-end requests do not replace G1/G2 approvals.
 - Read project instructions, affected rows/mappings and matching references; reuse existing design.
-- Obey root `AGENTS.md` [Case preferences](references/case-preferences.md): a leaf that fails them
-  is listed as untestable, not designed.
-- Compact work includes B design review, not full PR-v2 accounting/state unless requested or required.
+- Obey root `AGENTS.md` [Case preferences](references/case-preferences.md): leaves failing them
+  are untestable, not designed.
+- If existing regression tests already cover a PR's core fix, skip new Cases/PRs and sync that verdict to the linked task; grade criticality on findings ([pr-analysis](references/pr-analysis.md)).
+- Compact work includes B review, not full PR-v2 state unless requested or required.
   Existing `.ai-test-agent/` state alone is not a request; preserve active gates. Intent-preserving
   follow-up edits need no G1, B call, freeze or report.
-- Use native runners, fixtures and style; authorized isolated builds are allowed.
-  Use bundled evidence tools, not ad hoc hash/report scripts.
-- Scope limits breadth, not test-tree depth. Split distinct observable outcomes; group variations
-  sharing setup, action and oracle; mark unread branches with a resume point.
-- Reviews require **Spec → 测试树 → 用例**. State oracle, entry, observation and verification layer
+- Use native runners, fixtures and style; isolated builds are allowed. Use bundled evidence tools,
+  not ad hoc scripts.
+- Scope limits breadth, not depth. Split distinct observable outcomes; group variations sharing
+  setup, action and oracle; mark unread branches with resume points.
+- Reviews require **Spec → 测试树 → 用例**. State oracle, entry, observation and layer
   outside the table; follow [verification quality](references/verification-quality.md).
-- Run focused tests and both checkers once. Broaden only for shared impact. Bound network retries.
+- Run focused tests and checkers once; broaden only for shared impact. Bound retries.
   Do not repeatedly poll CI or reread unchanged files.
 
 ## Review and implementation
 
-Use [templates/test-review.md](templates/test-review.md) in its reader-first order (导读, 需要你决定, 用例, then tree/Spec) with its five-column Case table.
+Use [templates/test-review.md](templates/test-review.md) reader-first (导读, 需要你决定, 用例, then tree/Spec) with its five-column Case table.
 
-Rows state precondition/action and observable result. P0/P1/P2 denote blocker/important/edge.
-Use `待确认：<decision>` for unresolved expectations. `[x]` means `TEST-MAP` exists, not a pass.
+Rows state precondition/action and observable result. P0/P1/P2 mean blocker/important/edge.
+Use `待确认：<decision>` for unresolved expectations. `[x]` means `TEST-MAP` exists, not pass.
 
 Follow [workflow-gates](references/workflow-gates.md):
-1. **G1 — documents:** finish every selected test-point document, complete independent B review and
-   address findings, then stop for the user's review. No automation yet.
-2. **G2 — first case:** after G1 approval, implement only the first representative automated Case;
-   show its code and focused check result, then stop for the user's standards confirmation.
-After G2 approval, implement, run and repair the remaining confirmed Cases automatically. No per-Case
-approval or final human gate. Case-review-only requests end at G1. Read root feedback before revisions.
+1. **G1 — documents:** complete selected documents and independent B review, address findings,
+   then stop for user review. No automation yet.
+2. **G2 — first case:** after G1 approval, implement only one representative Case;
+   show code and focused check result, then stop for standards confirmation.
+After G2 approval, implement, run and repair remaining confirmed Cases automatically—no per-Case
+approval or final gate. Case-review-only requests end at G1. Read root feedback before revisions.
 
 Implement direct, readable tests; avoid abstraction that hides assertions which prove the expected behavior.
 Use one `TEST-MAP: <CASE-ID>` per native comment and synchronize affected checkboxes.
