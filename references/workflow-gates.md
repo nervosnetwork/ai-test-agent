@@ -10,9 +10,10 @@ A completes Spec → 测试树 → 用例, checks structural links, then asks B 
 design against raw requirements/source. Use a separate reviewer session with explicit scope and raw
 inputs, not A's conversation or conclusions. B checks omissions, expectations, boundaries,
 observability and (when automation is planned) whether the proposed placement follows minimal-change
-reuse instead of creating avoidable new files or harnesses. Follow `agent-adapters.md` for reviewer
-boundaries; a B review alone does not opt into the full PR-v2 machinery or require a host-attestation
-service.
+reuse instead of creating avoidable new files or harnesses—A lists the target-directory classes
+checked under 复用与落点 so B can verify placement against the target test directory. Follow
+`agent-adapters.md` for reviewer boundaries; a B review alone does not opt into the full PR-v2
+machinery or require a host-attestation service.
 
 Address actionable findings and have B check material revisions before presenting the final design.
 Do not label A's self-review as independent B review or missing B work as completed. Keep reviewer

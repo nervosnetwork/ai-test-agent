@@ -17,8 +17,7 @@
 ## Minimal-change placement and reuse
 
 Prefer the smallest code and harness change that cleanly proves the new Case. Project-owned
-placement rules in root `AGENTS.md` take precedence when they specify stricter or suite-specific
-conventions:
+placement rules in root `AGENTS.md` take precedence:
 
 1. **Extend an existing test in place** when an existing test in the target area shares the same
    operation and oracle. Add the new inputs or assertions there while keeping existing assertions,
