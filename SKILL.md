@@ -50,8 +50,9 @@ helpers; scan target-directory classes before creating new files
 Use one `TEST-MAP: <CASE-ID>` per native comment and sync affected checkboxes.
 Python tests: mapping above definition; numbered Chinese docstring steps; matching numbered
 code-block comments ([format](references/automation-maintenance.md#test-comment-format)).
-Run `scripts/check_test_design.py --review <path>` and `scripts/check_test_map.py --review <path>`
-after automation. Migrate only selected legacy reviews for material Case changes.
+Run `scripts/check_test_design.py --review <path>` before B review and
+`scripts/check_test_map.py --review <path>` after automation. Migrate only selected legacy reviews
+for material Case changes.
 Never weaken expectations or change product code to pass.
 `TEST-MAP` proves association only; runner outcomes do not prove security properties.
 Use [execution evidence](references/execution-evidence.md) for requested results; unsupported counts

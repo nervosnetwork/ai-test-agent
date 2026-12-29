@@ -33,6 +33,16 @@ def check_baseline(root, state):
         raise ValueError("requirements/input materials changed; re-open G1")
 
 
+def require_placement_for_automation(root, state, design=None):
+    if not state.get('required_cases'):
+        return
+    design = design or check_design(root, state['reviews'])
+    required_reviews = {design['cases'][case]['review'] for case in state['required_cases'] if case in design['cases']}
+    missing = [name for name in design.get('missing_placement', []) if name in required_reviews]
+    if missing:
+        raise ValueError(f"automation required; missing 复用与落点 under 验证设计: {', '.join(missing)}")
+
+
 def prepare(root, state):
     require(state, 'INPUT_READY', 'DESIGN_READY', 'DESIGN_REVIEWED', 'WAITING_HUMAN', 'NEEDS_DECISION', 'STALE', 'BLOCKED')
     if product_state(root, state['product']) != state['initial_input']['product']:
@@ -43,6 +53,7 @@ def prepare(root, state):
         raise ValueError('; '.join(design['errors']))
     if not set(state['required_cases']).issubset(design['cases']):
         raise ValueError("required automation Case outside selected design")
+    require_placement_for_automation(root, state, design)
     _, reports = scope_paths(root, state['scope'])
     raw_diff = reports / 'product.diff'
     raw_name = raw_diff.relative_to(root).as_posix()
@@ -100,7 +111,9 @@ def review(root, state, reports, args):
               'cases': state['cases'], 'spec_refs': state['spec_refs'], 'materials': state['materials'],
               'product': state['product'], 'raw_diff': str(reports / 'product.diff'), 'phase': phase}
     if phase == 'design':
-        packet.update({'diff_inventory': state['diff_inventory'], 'all_spec_refs': state['all_spec_refs']})
+        packet.update({'diff_inventory': state['diff_inventory'], 'all_spec_refs': state['all_spec_refs'],
+                       'cwd': state['cwd'], 'command': state['command'],
+                       'required_cases': state['required_cases']})
     write_json(reports / f'{phase}-input.json', packet)
     if args.evidence:
         value = read_json(args.evidence)
@@ -119,6 +132,10 @@ def review(root, state, reports, args):
                        "Use gap or unanalysed for missing/partial Specs or unread inputs and link a finding; these block G1. "
                        "Use out_of_scope only for a justified slice exclusion with the affected behavior and next review destination; "
                        "it requires a human scope decision and never counts as whole-diff coverage. "
+                       "When automation is planned (including required_cases or follow-up implementation), also verify "
+                       "复用与落点 (minimal-change placement) against the target test directory and actual runner/CI selector "
+                       "(cwd/command), reporting missing placement plans, avoidable new files/classes/harnesses, or uncollected "
+                       "selectors as findings. "
                        "Retain exact Case/Spec acknowledgements as a separate forward check. ")
         else:
             prompt += ("Locate an oracle independent of the production operation under test, the real entry point, "
@@ -373,6 +390,7 @@ def main():
                 validate_schema(design_review, read_json(SCHEMA_ROOT / 'design-review.schema.json'))
                 validate_design_review(state, design_review)
                 require_complete_diff_coverage(design_review)
+                require_placement_for_automation(root, state)
                 if state['design_decisions'] and not args.decision:
                     state['stage'] = 'NEEDS_DECISION'
                     state['awaiting_human_decision'] = True

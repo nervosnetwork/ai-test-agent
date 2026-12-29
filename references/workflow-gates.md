@@ -31,8 +31,8 @@ minimum fixtures/helpers it needs, and run its focused check. Follow minimal-cha
 target-directory test files/classes and inspect their base classes, setup overrides and helpers
 first; adapt an existing matching Case or add the new test into a compatible existing test
 class/file instead of creating a new file, class or harness unless existing ones are incompatible
-(and state why, verifying runner/CI collection for any new file). Do not batch-implement the
-remaining Cases yet.
+(and state why), and verify that the test runner and CI's actual selector collect every newly added
+test, class, file or directory. Do not batch-implement the remaining Cases yet.
 
 Present the Case ID, actual code/diff and command/result, including any execution limitation. Check
 minimal-change placement/reuse, readable setup/actions/assertions, native fixture style, TEST-MAP

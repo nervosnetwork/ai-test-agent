@@ -494,6 +494,7 @@ class SkillContractTests(unittest.TestCase):
         )
 
         self.assertIn("Minimize changes:", skill)
+        self.assertIn("check_test_design.py --review <path>` before B review", skill)
         self.assertIn("## Minimal-change placement and reuse", automation)
         self.assertIn("Project-owned", automation)
         self.assertIn("do not waive the scan", automation)
@@ -502,15 +503,40 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("order-independent and runnable solo", automation)
         self.assertIn("do not stop after keyword-grepping", automation)
         self.assertIn("reading every file in full", automation)
-        self.assertIn("actually collect", automation)
+        self.assertIn("actual test selector", automation)
         gates_flat = " ".join(gates.lower().split())
         self.assertIn("minimal-change placement", gates_flat)
         self.assertIn("minimal-change reuse", gates_flat)
         self.assertIn("target test directory", gates_flat)
+        self.assertIn("actual selector collect every newly added", gates_flat)
         self.assertIn("minimal-change reuse/placement", review_cases)
         self.assertIn("- 复用与落点：", template)
         self.assertIn("- 复用与落点：", full_template)
         self.assertIn("Minimize changes:", agents)
+
+    def test_design_checker_warns_when_verification_design_omits_placement(self) -> None:
+        example = (ROOT / "templates" / "examples" / "rpc-submit-transaction-review.md").read_text(
+            encoding="utf-8"
+        )
+        without_placement = "\n".join(
+            line for line in example.splitlines() if not line.startswith("- 复用与落点：")
+        ) + "\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "reviews").mkdir()
+            (root / "reviews" / "sample.md").write_text(without_placement, encoding="utf-8")
+            checked = run(
+                str(ROOT / "scripts" / "check_test_design.py"),
+                "--root",
+                str(root),
+                "--review",
+                "reviews/sample.md",
+                "--json",
+            )
+            self.assertEqual(checked.returncode, 0, checked.stdout)
+            report = json.loads(checked.stdout)
+            self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
+            self.assertTrue(any("复用与落点" in warning for warning in report["warnings"]))
 
 
 if __name__ == "__main__":

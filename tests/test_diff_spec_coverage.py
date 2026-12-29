@@ -237,6 +237,56 @@ Testing: not_tested — manual verification deferred
         packet = read_json(self.root / 'reports/limit/design-input.json')
         self.assertEqual(packet['diff_inventory'], state['diff_inventory'])
         self.assertEqual(packet['all_spec_refs'], state['all_spec_refs'])
+        self.assertEqual(packet['cwd'], state['cwd'])
+        self.assertEqual(packet['command'], state['command'])
+        self.assertEqual(packet['required_cases'], state['required_cases'])
         prompt = invoke.call_args.args[3]
         self.assertIn('Start from every raw diff inventory unit', prompt)
         self.assertIn('diff_coverage', prompt)
+        self.assertIn('复用与落点', prompt)
+        self.assertIn('minimal-change placement', prompt)
+
+    def test_required_automation_blocks_missing_placement_before_g1(self):
+        put(self.product, 'product.py', 'def admit(n):\n    return 0 <= n < 5\n')
+        git(self.product, 'add', '.')
+        git(self.product, 'commit', '-qm', 'reject negative counts')
+        run = self.workflow('analyze', '--scope', 'limit-auto', '--pr', 'local PR',
+                            '--product', str(self.product), '--base', self.head,
+                            '--review', 'reviews/api/limit.md', '--material', 'inputs/requirements.md',
+                            '--dependency', 'runner.conf', '--require-case', 'API-01',
+                            '--scope-boundary', 'admission only',
+                            '--command', json.dumps(self.state['command']))
+        self.assertOK(run)
+        blocked = self.workflow('prepare', '--scope', 'limit-auto')
+        self.assertEqual(blocked.returncode, 1)
+        self.assertIn('missing 复用与落点', blocked.stderr)
+        # Adding 验证设计 with an empty 复用与落点 line must still be rejected.
+        self.review.write_text(self.review.read_text() + '\n## 验证设计\n\n- 复用与落点：\n- 独立预期：rule\n')
+        still_blocked = self.workflow('prepare', '--scope', 'limit-auto')
+        self.assertEqual(still_blocked.returncode, 1)
+        self.assertIn('missing 复用与落点', still_blocked.stderr)
+        # Adding a nonempty 复用与落点 unblocks prepare, review, respond and G1 confirmation.
+        self.review.write_text(self.review.read_text().replace(
+            '- 复用与落点：\n',
+            '- 复用与落点：并入 suites/api/tests/test_admission.py::Admission（已确认 CI 选择器覆盖）\n',
+        ))
+        self.assertOK(self.workflow('prepare', '--scope', 'limit-auto'))
+        state_path = self.root / '.ai-test-agent/current/limit-auto/state.json'
+        state = read_json(state_path)
+        evidence = {'schema_version': '2.0', 'scope': 'limit-auto',
+                    'input_fingerprint': state['design_input']['fingerprint'],
+                    'reviewer': {'session': 'b', 'model': 'm', 'isolation': 'isolation_unverified'},
+                    'acknowledgements': [{'case_id': case, 'spec_refs': refs}
+                                         for case, refs in state['spec_refs'].items()],
+                    'diff_coverage': [mapped(unit) for unit in state['diff_inventory']], 'findings': []}
+        write_json(self.root / 'design-auto.json', evidence)
+        self.assertOK(self.workflow('review', '--scope', 'limit-auto', '--phase', 'design',
+                                    '--evidence', str(self.root / 'design-auto.json')))
+        response = {'schema_version': '2.0', 'scope': 'limit-auto',
+                    'input_fingerprint': state['design_input']['fingerprint'], 'responses': []}
+        write_json(self.root / 'response-auto.json', response)
+        self.assertOK(self.workflow('respond', '--scope', 'limit-auto',
+                                    '--responses', str(self.root / 'response-auto.json')))
+        self.assertOK(self.workflow('confirm', '--scope', 'limit-auto',
+                                    '--human', 'fixture', '--confirmation', 'reviewed'))
+        self.assertEqual(read_json(state_path)['stage'], 'DESIGN_CONFIRMED')

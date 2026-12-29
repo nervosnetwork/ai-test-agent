@@ -31,15 +31,16 @@ they do not waive the scan and justification required before creating a new file
    cluster/node harness.
 3. **Create a new file, test class, fixture or CI job only as a last resort** when existing classes
    have incompatible configuration/fixtures or no suitable home exists in the target directory. State
-   which existing files/classes were checked and why each cannot be reused, and verify that the test
-   runner and CI actually collect any newly created file or directory.
+   which existing files/classes were checked and why each cannot be reused.
 
 Before creating a new test file, class or harness, **do not stop after keyword-grepping one API or
 feature name**. List target-directory files and test classes, and inspect their class declarations,
 base classes, setup/config overrides, shared helpers and CI collection entry points rather than
 reading every file in full. Reuse existing wait, query, setup, restart and assertion helpers as well
 as existing CI jobs and their preinstalled dependencies/binaries instead of duplicating helpers or
-adding ad-hoc orchestration scripts.
+adding ad-hoc orchestration scripts. For every newly added test, class, file or directory, verify
+that the test runner and CI's actual test selector collect it (for example, class- or
+selector-filtered CI jobs will silently skip a new isolated class added to an existing file).
 
 Use `verification-quality.md` to check oracle independence, actual entry/observation and rejection
 layer before counting a Case as validated. When execution results are requested, use the existing
