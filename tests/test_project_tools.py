@@ -496,6 +496,7 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("Minimize changes:", skill)
         self.assertIn("## Minimal-change placement and reuse", automation)
         self.assertIn("Project-owned", automation)
+        self.assertIn("do not waive the scan", automation)
         self.assertIn("Extend an existing test in place", automation)
         self.assertIn("Add into an existing test class, module or file", automation)
         self.assertIn("order-independent and runnable solo", automation)

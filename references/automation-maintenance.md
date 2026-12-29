@@ -17,7 +17,8 @@
 ## Minimal-change placement and reuse
 
 Prefer the smallest code and harness change that cleanly proves the new Case. Project-owned
-placement rules in root `AGENTS.md` take precedence:
+placement rules in root `AGENTS.md` decide where tests belong (directories, naming, base classes);
+they do not waive the scan and justification required before creating a new file, class or harness:
 
 1. **Extend an existing test in place** when an existing test in the target area shares the same
    operation and oracle. Add the new inputs or assertions there while keeping existing assertions,
