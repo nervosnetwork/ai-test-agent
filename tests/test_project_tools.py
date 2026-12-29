@@ -495,9 +495,13 @@ class SkillContractTests(unittest.TestCase):
 
         self.assertIn("Minimize changes:", skill)
         self.assertIn("## Minimal-change placement and reuse", automation)
+        self.assertIn("Project-owned", automation)
         self.assertIn("Extend an existing test in place", automation)
         self.assertIn("Add into an existing test class, module or file", automation)
+        self.assertIn("order-independent and runnable solo", automation)
         self.assertIn("do not stop after keyword-grepping", automation)
+        self.assertIn("rather than", automation)
+        self.assertIn("actually collect", automation)
         gates_flat = " ".join(gates.lower().split())
         self.assertIn("minimal-change placement", gates_flat)
         self.assertIn("minimal-change reuse", gates_flat)

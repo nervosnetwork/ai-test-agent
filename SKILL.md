@@ -14,11 +14,13 @@ Case ID = Test Point ID. Preserve IDs; no duplicate case/status ledgers.
 - Use [workflow](references/workflow.md) for scope and authorization; end-to-end requests do not replace G1/G2.
 - Read project instructions, affected rows/mappings and references; reuse existing design.
 - Obey root `AGENTS.md` [Case preferences](references/case-preferences.md): failing leaves are untestable, not designed.
-- If existing regression tests cover a PR's core fix, skip new Cases/PRs and sync to the linked task; grade criticality ([pr-analysis](references/pr-analysis.md)).
+- If existing regression tests cover a PR's core fix, skip new Cases/PRs and sync to the linked task;
+  grade criticality ([pr-analysis](references/pr-analysis.md)).
 - Compact work includes B review, not full PR-v2 state unless requested or required.
   Existing `.ai-test-agent/` state alone is not a request; preserve active gates. Intent-preserving
   follow-up edits need no G1, B call, freeze or report.
-- Use native runners, fixtures, style and bundled evidence tools (no ad hoc scripts); isolated builds are allowed.
+- Use native runners, fixtures, style and bundled evidence tools (no ad hoc scripts);
+  isolated builds are allowed.
 - Scope limits breadth, not depth. Split distinct observable outcomes; group variations sharing
   setup/action/oracle; mark unread branches with resume points.
 - Reviews require **Spec → 测试树 → 用例**. State oracle, entry, observation and layer
@@ -42,13 +44,18 @@ After G2 approval, implement, run and repair remaining confirmed Cases automatic
 approval or final gate. Case-review-only requests end at G1. Read root feedback before revisions.
 
 Implement direct, readable tests; avoid abstraction that hides assertions which prove the expected behavior.
-Minimize changes: extend matching tests or add into existing test classes/files, reusing fixtures and helpers; inspect all target-directory classes before creating new files ([reuse](references/automation-maintenance.md#minimal-change-placement-and-reuse)).
+Minimize changes: extend matching tests or compatible test classes/files, reusing fixtures and
+helpers; scan target-directory classes before creating new files
+([reuse](references/automation-maintenance.md#minimal-change-placement-and-reuse)).
 Use one `TEST-MAP: <CASE-ID>` per native comment and sync affected checkboxes.
-Python tests: mapping above definition; numbered Chinese docstring steps; matching numbered code-block comments ([format](references/automation-maintenance.md#test-comment-format)).
-Run `scripts/check_test_design.py --review <path>` and `scripts/check_test_map.py --review <path>` after automation. Migrate only selected legacy reviews for material Case changes.
+Python tests: mapping above definition; numbered Chinese docstring steps; matching numbered
+code-block comments ([format](references/automation-maintenance.md#test-comment-format)).
+Run `scripts/check_test_design.py --review <path>` and `scripts/check_test_map.py --review <path>`
+after automation. Migrate only selected legacy reviews for material Case changes.
 Never weaken expectations or change product code to pass.
 `TEST-MAP` proves association only; runner outcomes do not prove security properties.
-Use [execution evidence](references/execution-evidence.md) for requested results; unsupported counts stay unknown. Never self-award independent B review.
+Use [execution evidence](references/execution-evidence.md) for requested results; unsupported counts
+stay unknown. Never self-award independent B review.
 
 ## Read only the needed route
 

@@ -23,7 +23,7 @@ Follow `docs/ai-test-agent/workflow.md` for scope and authorization; reuse compl
 address findings, then present G1. After approval, implement only the first Case and present G2
 for standards confirmation, then finish remaining confirmed Cases, runs and fixes without extra
 human gates. End-to-end scope is not gate approval.
-Map-only requests stop at the map; unknown rules block dependent Cases only.
+Map-only requests stop at the map; unknown business rules block dependent Cases only.
 If existing regression tests cover a PR's core fix, skip new Cases/PRs and sync to the linked task (`docs/ai-test-agent/pr-analysis.md`).
 
 Use `templates/test-review.md` reader-first: 导读 and 需要你决定 lead, then 用例, 测试树 and Spec with
@@ -40,8 +40,8 @@ and prerequisites valid until the intended checker. Requested audits use `securi
 `templates/security-review.md`: assets, authority, invariants and attack paths.
 
 Use native runners, fixtures and style; isolated builds for authorized tests are allowed.
-Minimize changes: extend matching tests or add into existing test classes/files, reusing
-fixtures/helpers before creating new files (`docs/ai-test-agent/automation-maintenance.md`).
+Minimize changes: extend matching tests or compatible classes/files before creating new ones
+(`docs/ai-test-agent/automation-maintenance.md#minimal-change-placement-and-reuse`).
 Never weaken expectations or change product code to pass. No production action is implied.
 Intent-preserving follow-up edits need no G1, B call, freeze or report.
 Use one `TEST-MAP: <CASE-ID>` per native comment; sync affected mappings and checkboxes.
@@ -56,7 +56,7 @@ Preserve wording, collapse line breaks and escape `|`; this is not a case status
 
 Use `docs/ai-test-agent/pr-analysis.md` when requested or required. Existing `.ai-test-agent/`
 state alone is not a request; never downgrade active scope to bypass gates. Preserve B design
-review, diff→Spec accounting, A responses and G1. After G2, coverage review and execution
+review, diff→Spec accounting, A responses and G1. After first-Case G2, coverage review and execution
 run automatically. Use `templates/test-review-full.md`, `test-design.md`, `coverage-review.md`
 and `agent-adapters.md`. Transport tests are not host-attested independence.
 
@@ -64,7 +64,7 @@ and `agent-adapters.md`. Transport tests are not host-attested independence.
 
 Run focused tests and `scripts/check_test_design.py --review <path>` plus
 `scripts/check_test_map.py --review <path>` once per batch; broaden only for shared impact.
-No repeated CI polling. Use `docs/ai-test-agent/execution-evidence.md` for native receipts.
+No repeated CI polling. Use `docs/ai-test-agent/execution-evidence.md` for requested native receipts.
 Mapping, execution and behavior proof stay separate; unsupported outcomes stay unknown.
 Keep derived `reports/<scope>/` and disposable `.ai-test-agent/current/<scope>/` state.
 Report changed IDs, command/result/exit status and open decisions; no duplicate ledgers.

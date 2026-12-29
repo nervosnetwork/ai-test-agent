@@ -26,11 +26,12 @@ Write no automated Cases before the user's explicit design approval. A case-revi
 
 After G1 approval, choose the first representative confirmed Case, implement only that Case and the
 minimum fixtures/helpers it needs, and run its focused check. Follow minimal-change placement
-([automation-maintenance.md](automation-maintenance.md#minimal-change-placement-and-reuse)): inspect
-all existing test files, test classes, fixtures and helpers in the target directory first; adapt an
-existing matching Case or add the new test into an existing compatible test class/file instead of
-creating a new file, class or harness unless existing ones are incompatible (and state why). Do not
-batch-implement the remaining Cases yet.
+([automation-maintenance.md](automation-maintenance.md#minimal-change-placement-and-reuse)): list
+target-directory test files/classes and inspect their base classes, setup overrides and helpers
+first; adapt an existing matching Case or add the new test into a compatible existing test
+class/file instead of creating a new file, class or harness unless existing ones are incompatible
+(and state why, verifying runner/CI collection for any new file). Do not batch-implement the
+remaining Cases yet.
 
 Present the Case ID, actual code/diff and command/result, including any execution limitation. Check
 minimal-change placement/reuse, readable setup/actions/assertions, native fixture style, TEST-MAP

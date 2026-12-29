@@ -16,23 +16,30 @@
 
 ## Minimal-change placement and reuse
 
-Prefer the smallest code and harness change that cleanly proves the new Case:
+Prefer the smallest code and harness change that cleanly proves the new Case. Project-owned
+placement rules in root `AGENTS.md` take precedence when they specify stricter or suite-specific
+conventions:
 
 1. **Extend an existing test in place** when an existing test in the target area shares the same
    operation and oracle. Add the new inputs or assertions there while keeping existing assertions,
    Case IDs and `TEST-MAP` comments intact.
-2. **Add into an existing test class, module or file** when the scenario is independent but a
-   compatible test class, module or file already exists in the target directory. Share its class/module
-   environment setup, helpers and CI entry rather than creating another file or cluster/node harness.
+2. **Add into an existing test class, module or file** when the scenario is independent and a
+   compatible test class, module or file already exists in the target directory. "Compatible" means
+   same base class and fixture lifecycle, no changes required to existing setup, no impact on
+   existing tests, order-independent and runnable solo, and acceptable CI job duration. Share its
+   class/module environment setup, helpers and CI entry rather than creating another file or
+   cluster/node harness.
 3. **Create a new file, test class, fixture or CI job only as a last resort** when existing classes
    have incompatible configuration/fixtures or no suitable home exists in the target directory. State
-   which existing files/classes were inspected and why each cannot be reused.
+   which existing files/classes were checked and why each cannot be reused, and verify that the test
+   runner and CI actually collect any newly created file or directory.
 
 Before creating a new test file, class or harness, **do not stop after keyword-grepping one API or
-feature name**. List and inspect **all existing test files, test classes, base classes, shared
-fixtures and helpers** in the target feature directory (and shared framework layer). Reuse existing
-wait, query, setup, restart and assertion helpers as well as existing CI jobs and their preinstalled
-dependencies/binaries instead of duplicating helpers or adding ad-hoc orchestration scripts.
+feature name**. List target-directory files and test classes, and inspect their class declarations,
+base classes, setup/config overrides, shared helpers and CI collection entry points rather than
+reading every file in full. Reuse existing wait, query, setup, restart and assertion helpers as well
+as existing CI jobs and their preinstalled dependencies/binaries instead of duplicating helpers or
+adding ad-hoc orchestration scripts.
 
 Use `verification-quality.md` to check oracle independence, actual entry/observation and rejection
 layer before counting a Case as validated. When execution results are requested, use the existing
