@@ -478,6 +478,34 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("no new Cases/PR needed", security)
         self.assertIn("skip new Cases/PRs", agents)
 
+    def test_minimal_change_placement_and_reuse_discipline(self) -> None:
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        automation = (ROOT / "references" / "automation-maintenance.md").read_text(
+            encoding="utf-8"
+        )
+        gates = (ROOT / "references" / "workflow-gates.md").read_text(encoding="utf-8")
+        review_cases = (ROOT / "references" / "review-cases.md").read_text(encoding="utf-8")
+        template = (ROOT / "templates" / "test-review.md").read_text(encoding="utf-8")
+        full_template = (ROOT / "templates" / "test-review-full.md").read_text(
+            encoding="utf-8"
+        )
+        agents = (ROOT / "assets" / "repo-tests" / "root" / "AGENTS.md").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("Minimize changes:", skill)
+        self.assertIn("## Minimal-change placement and reuse", automation)
+        self.assertIn("Extend an existing test in place", automation)
+        self.assertIn("Add into an existing test class, module or file", automation)
+        self.assertIn("do not stop after keyword-grepping", automation)
+        gates_flat = " ".join(gates.lower().split())
+        self.assertIn("minimal-change placement", gates_flat)
+        self.assertIn("minimal-change reuse", gates_flat)
+        self.assertIn("minimal-change reuse/placement", review_cases)
+        self.assertIn("- 复用与落点：", template)
+        self.assertIn("- 复用与落点：", full_template)
+        self.assertIn("Minimize changes:", agents)
+
 
 if __name__ == "__main__":
     unittest.main()

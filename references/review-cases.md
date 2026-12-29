@@ -33,9 +33,11 @@ when either differs, and never restate each Case as its own Spec. Write Spec fie
 so they render on separate lines. Legacy reviews stay valid: the checker only warns about a
 missing 导读 or an uncollected `待确认`.
 
-Describe independent expected values, actual entry, fresh observation and claimed verification layer
-outside the table, grouping Cases sharing one oracle. Follow `verification-quality.md`; production
-fixture construction alone is not an independent expected result.
+Describe independent expected values, actual entry, fresh observation, claimed verification layer
+and minimal-change reuse/placement (which existing tests/classes in the target directory were checked
+before proposing any new file or harness) outside the table, grouping Cases sharing one oracle.
+Follow `verification-quality.md`; production fixture construction alone is not an independent
+expected result.
 
 Run `python3 scripts/check_test_design.py --review <path>` once after the changed batch; its structural checks do
 not establish semantic completeness. Complete B's independent design review and address findings using

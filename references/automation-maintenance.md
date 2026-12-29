@@ -3,14 +3,36 @@
 1. Reuse project instructions, source checkout, affected rows, mappings and current gate confirmations.
    Follow [workflow-gates.md](workflow-gates.md): G1 requires completed documents, B review and human
    approval; then implement only the first Case and stop at G2 for standards confirmation.
-2. After G2 confirmation, implement the remaining confirmed Cases automatically using that example.
-   Implement direct, readable tests with native runners/fixtures. Avoid abstraction that hides
-   assertions which prove the expected behavior. Keep setup/action/oracle visible; group shared setup.
+2. Follow [Minimal-change placement and reuse](#minimal-change-placement-and-reuse) before adding any
+   new test file, class, fixture or helper. After G2 confirmation, implement the remaining confirmed
+   Cases automatically using that example. Implement direct, readable tests with native
+   runners/fixtures. Avoid abstraction that hides assertions which prove the expected behavior. Keep
+   setup/action/oracle visible; group shared setup.
 3. Synchronize all affected inputs, actions, assertions, mappings and scenario checkboxes. Remove obsolete
    mappings after merges/deletions. Wording-only changes need alignment inspection, not automatic rewrites.
 4. Run focused deterministic tests, `check_test_design.py --review <path>` and
    `check_test_map.py --review <path>` once after the batch. Broaden
    for affected shared dependencies, not by default. Bound live-network retries; inspect CI once.
+
+## Minimal-change placement and reuse
+
+Prefer the smallest code and harness change that cleanly proves the new Case:
+
+1. **Extend an existing test in place** when an existing test in the target area shares the same
+   operation and oracle. Add the new inputs or assertions there while keeping existing assertions,
+   Case IDs and `TEST-MAP` comments intact.
+2. **Add into an existing test class, module or file** when the scenario is independent but a
+   compatible test class, module or file already exists in the target directory. Share its class/module
+   environment setup, helpers and CI entry rather than creating another file or cluster/node harness.
+3. **Create a new file, test class, fixture or CI job only as a last resort** when existing classes
+   have incompatible configuration/fixtures or no suitable home exists in the target directory. State
+   which existing files/classes were inspected and why each cannot be reused.
+
+Before creating a new test file, class or harness, **do not stop after keyword-grepping one API or
+feature name**. List and inspect **all existing test files, test classes, base classes, shared
+fixtures and helpers** in the target feature directory (and shared framework layer). Reuse existing
+wait, query, setup, restart and assertion helpers as well as existing CI jobs and their preinstalled
+dependencies/binaries instead of duplicating helpers or adding ad-hoc orchestration scripts.
 
 Use `verification-quality.md` to check oracle independence, actual entry/observation and rejection
 layer before counting a Case as validated. When execution results are requested, use the existing
