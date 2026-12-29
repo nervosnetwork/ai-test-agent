@@ -478,6 +478,137 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("no new Cases/PR needed", security)
         self.assertIn("skip new Cases/PRs", agents)
 
+    def test_minimal_change_placement_and_reuse_discipline(self) -> None:
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        automation = (ROOT / "references" / "automation-maintenance.md").read_text(
+            encoding="utf-8"
+        )
+        gates = (ROOT / "references" / "workflow-gates.md").read_text(encoding="utf-8")
+        review_cases = (ROOT / "references" / "review-cases.md").read_text(encoding="utf-8")
+        template = (ROOT / "templates" / "test-review.md").read_text(encoding="utf-8")
+        full_template = (ROOT / "templates" / "test-review-full.md").read_text(
+            encoding="utf-8"
+        )
+        agents = (ROOT / "assets" / "repo-tests" / "root" / "AGENTS.md").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("Minimize changes:", skill)
+        self.assertIn("check_test_design.py --review <path>` before B review", skill)
+        self.assertIn("## Minimal-change placement and reuse", automation)
+        self.assertIn("Project-owned", automation)
+        self.assertIn("do not waive the scan", automation)
+        self.assertIn("Extend an existing test in place", automation)
+        self.assertIn("Add into an existing test class, module or file", automation)
+        self.assertIn("order-independent and runnable solo", automation)
+        self.assertIn("do not stop after keyword-grepping", automation)
+        self.assertIn("reading every file in full", automation)
+        self.assertIn("actual test selector", automation)
+        gates_flat = " ".join(gates.lower().split())
+        self.assertIn("minimal-change placement", gates_flat)
+        self.assertIn("minimal-change reuse", gates_flat)
+        self.assertIn("target test directory", gates_flat)
+        self.assertIn("actual selector collect every newly added", gates_flat)
+        self.assertIn("minimal-change reuse/placement", review_cases)
+        self.assertIn("- 复用与落点：", template)
+        self.assertIn("- 复用与落点：", full_template)
+        self.assertIn("Minimize changes:", agents)
+
+    def test_design_checker_warns_when_verification_design_omits_or_keeps_placeholder_placement(
+        self,
+    ) -> None:
+        example = (ROOT / "templates" / "examples" / "rpc-submit-transaction-review.md").read_text(
+            encoding="utf-8"
+        )
+        full_template = (ROOT / "templates" / "test-review-full.md").read_text(encoding="utf-8")
+        placeholder_line = next(
+            line for line in full_template.splitlines() if line.startswith("- 复用与落点：")
+        )
+        variants = {
+            "missing": "\n".join(
+                line for line in example.splitlines() if not line.startswith("- 复用与落点：")
+            )
+            + "\n",
+            "empty": "\n".join(
+                "- 复用与落点：" if line.startswith("- 复用与落点：") else line
+                for line in example.splitlines()
+            )
+            + "\n",
+            "placeholder": "\n".join(
+                placeholder_line if line.startswith("- 复用与落点：") else line
+                for line in example.splitlines()
+            )
+            + "\n",
+            "html_comment": "\n".join(
+                "- 复用与落点：<!-- 待扫描后填写 -->" if line.startswith("- 复用与落点：") else line
+                for line in example.splitlines()
+            )
+            + "\n",
+        }
+        for label, content in variants.items():
+            with self.subTest(variant=label), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "reviews").mkdir()
+                (root / "reviews" / "sample.md").write_text(content, encoding="utf-8")
+                checked = run(
+                    str(ROOT / "scripts" / "check_test_design.py"),
+                    "--root",
+                    str(root),
+                    "--review",
+                    "reviews/sample.md",
+                    "--json",
+                )
+                self.assertEqual(checked.returncode, 0, checked.stdout)
+                report = json.loads(checked.stdout)
+                self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
+                self.assertTrue(any("复用与落点" in warning for warning in report["warnings"]))
+
+        valid_variants = {
+            "worked_example": example,
+            "reference_link": "\n".join(
+                "- 复用与落点：[复用既有 TestSubmitTransaction 类][rpc-test]"
+                if line.startswith("- 复用与落点：")
+                else line
+                for line in example.splitlines()
+            )
+            + "\n\n[rpc-test]: tests/test_submit_transaction.py\n",
+        }
+        for label, content in valid_variants.items():
+            with self.subTest(valid=label), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "reviews").mkdir()
+                (root / "reviews" / "sample.md").write_text(content, encoding="utf-8")
+                checked = run(
+                    str(ROOT / "scripts" / "check_test_design.py"),
+                    "--root",
+                    str(root),
+                    "--review",
+                    "reviews/sample.md",
+                    "--json",
+                )
+                self.assertEqual(checked.returncode, 0, checked.stdout)
+                report = json.loads(checked.stdout)
+                self.assertEqual(report["missing_placement"], [])
+                self.assertEqual(report["warnings"], [])
+
+        without_verify_section = example.split("\n## 验证设计\n", 1)[0] + "\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "reviews").mkdir()
+            (root / "reviews" / "sample.md").write_text(without_verify_section, encoding="utf-8")
+            checked = run(
+                str(ROOT / "scripts" / "check_test_design.py"),
+                "--root",
+                str(root),
+                "--review",
+                "reviews/sample.md",
+                "--json",
+            )
+            self.assertEqual(checked.returncode, 0, checked.stdout)
+            report = json.loads(checked.stdout)
+            self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
+            self.assertEqual(report["warnings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

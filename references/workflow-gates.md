@@ -8,9 +8,12 @@ Prepare all documents in the requested scope before G1, not one approval per doc
 
 A completes Spec → 测试树 → 用例, checks structural links, then asks B to review the entire selected
 design against raw requirements/source. Use a separate reviewer session with explicit scope and raw
-inputs, not A's conversation or conclusions. B checks omissions, expectations, boundaries and
-observability. Follow `agent-adapters.md` for reviewer boundaries; a B review alone does not opt into
-the full PR-v2 machinery or require a host-attestation service.
+inputs, not A's conversation or conclusions. B checks omissions, expectations, boundaries,
+observability and (when automation is planned) whether the proposed placement follows minimal-change
+reuse instead of creating avoidable new files or harnesses—A lists the target-directory classes
+checked under 复用与落点 so B can verify placement against the target test directory. Follow
+`agent-adapters.md` for reviewer boundaries; a B review alone does not opt into the full PR-v2
+machinery or require a host-attestation service.
 
 Address actionable findings and have B check material revisions before presenting the final design.
 Do not label A's self-review as independent B review or missing B work as completed. Keep reviewer
@@ -23,12 +26,18 @@ Write no automated Cases before the user's explicit design approval. A case-revi
 ## G2 — first automated Case meets the standard
 
 After G1 approval, choose the first representative confirmed Case, implement only that Case and the
-minimum fixtures/helpers it needs, and run its focused check. If a suitable first Case already exists,
-inspect and adapt it instead of recreating it. Do not batch-implement the remaining Cases yet.
+minimum fixtures/helpers it needs, and run its focused check. Follow minimal-change placement
+([automation-maintenance.md](automation-maintenance.md#minimal-change-placement-and-reuse)): list
+target-directory test files/classes and inspect their base classes, setup overrides and helpers
+first; adapt an existing matching Case or add the new test into a compatible existing test
+class/file instead of creating a new file, class or harness unless existing ones are incompatible
+(and state why), and verify that the test runner and CI's actual selector collect every newly added
+test, class, file or directory. Do not batch-implement the remaining Cases yet.
 
 Present the Case ID, actual code/diff and command/result, including any execution limitation. Check
-readable setup/actions/assertions, native fixture style, TEST-MAP placement, and the required numbered
-Chinese steps/comments for Python. Stop for the user's confirmation that this is the desired standard.
+minimal-change placement/reuse, readable setup/actions/assertions, native fixture style, TEST-MAP
+placement, and the required numbered Chinese steps/comments for Python. Stop for the user's
+confirmation that this is the desired standard.
 If corrections are requested, revise this first Case and stay at G2; G1 approval is not G2 approval.
 
 ## After G2 — automatic completion
@@ -45,4 +54,9 @@ Intent-preserving maintenance and impact-only questions do not replay these gate
 
 Compact work uses conversation confirmations, not a new approval ledger. The bundled full PR-v2 CLI
 records G1 and evidence; G2 is enforced by these skill instructions, not a new CLI transition.
+Similarly, `check_test_design.py` warns when `## 验证设计` exists with a missing or placeholder
+复用与落点 (legacy reviews without `## 验证设计` stay warning-free while recording
+`missing_placement` in JSON), and the CLI passes `cwd`, `command` and `planned_automation_cases` to
+B, while `design-review.schema.json` v2.0 does not add a schema-level placement gate for imported
+`--evidence`.
 `implemented`, process exit 0 and report status labels never substitute for the user's G2 confirmation.

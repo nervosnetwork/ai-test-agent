@@ -40,8 +40,24 @@ def tree_case_ids(line: str, known) -> set[str]:
             or re.search(rf"\b{re.escape(token)}\b\s*\[(?:primary|ref)\]", line)}
 
 
+def has_placement(text: str) -> bool:
+    """Whether 验证设计 contains a nonempty, non-placeholder 复用与落点 line."""
+    verify = section(text, "验证设计")
+    if not verify:
+        return False
+    match = re.search(rf"(?m)^{ITEM}复用与落点[ \t]*[:：][ \t]*(.+)$", verify)
+    if not match:
+        return False
+    value = re.sub(r"<!--.*?-->", "", match.group(1)).strip()
+    if not value:
+        return False
+    # Reject single-bracket template placeholders like `[优先原地扩展...]`,
+    # while allowing Markdown inline/reference links such as `[text](url)` or `[text][ref]`.
+    return not re.fullmatch(r"\[[^\[\]]+\]", value)
+
+
 def check_design(root: Path, reviews: list[str]) -> dict:
-    errors, warnings, decisions, cases, associations = [], [], [], {}, {}
+    errors, warnings, decisions, missing_placement, cases, associations = [], [], [], [], {}, {}
     all_spec_refs = set()
     files = selected_reviews(root, reviews)
     mapping = build_report(root, reviews)
@@ -159,10 +175,18 @@ def check_design(root: Path, reviews: list[str]) -> dict:
         for case in pending if decide is not None else []:
             if not re.search(rf"\b{re.escape(case)}\b", decide):
                 errors.append(f"{case}: pending decision is missing from 需要你决定")
+        if not has_placement(text):
+            missing_placement.append(name)
+            if section(text, "验证设计") is not None:
+                warnings.append(
+                    f"{name}: 验证设计 lacks a filled 复用与落点; state reused existing tests/classes "
+                    "or inspected target-directory classes before proposing new files"
+                )
         cases.update(local)
     return {"schema_version": "2.0", "cases": cases, "spec_refs": {k: sorted(v) for k, v in associations.items()},
             "all_spec_refs": sorted(all_spec_refs),
             "design_fingerprint": design_hash(root, [p.relative_to(root).as_posix() for p in files]),
+            "missing_placement": missing_placement,
             "errors": errors, "warnings": warnings, "needs_decision": decisions}
 
 

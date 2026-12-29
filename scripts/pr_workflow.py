@@ -100,7 +100,14 @@ def review(root, state, reports, args):
               'cases': state['cases'], 'spec_refs': state['spec_refs'], 'materials': state['materials'],
               'product': state['product'], 'raw_diff': str(reports / 'product.diff'), 'phase': phase}
     if phase == 'design':
-        packet.update({'diff_inventory': state['diff_inventory'], 'all_spec_refs': state['all_spec_refs']})
+        planned_automation_cases = sorted(
+            set(state['required_cases'])
+            | {case for case, info in state['cases'].items() if info.get('priority') == 'P0'}
+        )
+        packet.update({'diff_inventory': state['diff_inventory'], 'all_spec_refs': state['all_spec_refs'],
+                       'cwd': state['cwd'], 'command': state['command'],
+                       'required_cases': state['required_cases'],
+                       'planned_automation_cases': planned_automation_cases})
     write_json(reports / f'{phase}-input.json', packet)
     if args.evidence:
         value = read_json(args.evidence)
@@ -119,6 +126,11 @@ def review(root, state, reports, args):
                        "Use gap or unanalysed for missing/partial Specs or unread inputs and link a finding; these block G1. "
                        "Use out_of_scope only for a justified slice exclusion with the affected behavior and next review destination; "
                        "it requires a human scope decision and never counts as whole-diff coverage. "
+                       "When automation is planned (cover planned_automation_cases — required_cases union P0 — plus any additional "
+                       "P1/P2 Cases planned for implementation in the review documents), verify 复用与落点 (minimal-change placement) "
+                       "against the target test directory, local runner command (cwd/command), and CI job/runner selector config "
+                       "(record CI selector verification as unknown if CI config is unreadable), reporting missing/placeholder "
+                       "placement plans, avoidable new files/classes/harnesses, or uncollected selectors as findings. "
                        "Retain exact Case/Spec acknowledgements as a separate forward check. ")
         else:
             prompt += ("Locate an oracle independent of the production operation under test, the real entry point, "

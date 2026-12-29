@@ -237,6 +237,42 @@ Testing: not_tested — manual verification deferred
         packet = read_json(self.root / 'reports/limit/design-input.json')
         self.assertEqual(packet['diff_inventory'], state['diff_inventory'])
         self.assertEqual(packet['all_spec_refs'], state['all_spec_refs'])
+        self.assertEqual(packet['cwd'], state['cwd'])
+        self.assertEqual(packet['command'], state['command'])
+        self.assertEqual(packet['required_cases'], state['required_cases'])
+        self.assertEqual(packet['planned_automation_cases'], ['API-01'])
         prompt = invoke.call_args.args[3]
         self.assertIn('Start from every raw diff inventory unit', prompt)
         self.assertIn('diff_coverage', prompt)
+        self.assertIn('planned_automation_cases', prompt)
+        self.assertIn('P1/P2', prompt)
+        self.assertIn('CI job/runner selector config', prompt)
+        self.assertIn('复用与落点', prompt)
+        self.assertIn('minimal-change placement', prompt)
+
+    def test_planned_automation_cases_unions_explicit_p1_and_default_p0(self):
+        put(self.product, 'product.py', 'def admit(n):\n    return 0 <= n < 5\n')
+        git(self.product, 'add', '.')
+        git(self.product, 'commit', '-qm', 'reject negative counts')
+        self.assertOK(self.workflow(
+            'analyze', '--scope', 'limit-union', '--pr', 'local PR',
+            '--product', str(self.product), '--base', self.head,
+            '--review', 'reviews/api/limit.md', '--material', 'inputs/requirements.md',
+            '--dependency', 'runner.conf', '--require-case', 'API-02', '--require-case', 'API-01',
+            '--scope-boundary', 'admission only', '--command', json.dumps(self.state['command']),
+        ))
+        self.assertOK(self.workflow('prepare', '--scope', 'limit-union'))
+        state = read_json(self.root / '.ai-test-agent/current/limit-union/state.json')
+        evidence = {'schema_version': '2.0', 'scope': 'limit-union',
+                    'input_fingerprint': state['design_input']['fingerprint'],
+                    'reviewer': {'session': 'B', 'model': 'fixture', 'isolation': 'isolation_unverified'},
+                    'acknowledgements': [{'case_id': case, 'spec_refs': refs}
+                                         for case, refs in state['spec_refs'].items()],
+                    'diff_coverage': [mapped(unit) for unit in state['diff_inventory']], 'findings': []}
+        args = SimpleNamespace(phase='design', timeout=10, evidence=None, backend='codex', contract=None)
+        with patch('pr_workflow.agent_adapters.invoke', return_value=(evidence, {'isolation': 'isolation_unverified'})) as invoke:
+            review(self.root, state, self.root / 'reports/limit-union', args)
+        packet = read_json(self.root / 'reports/limit-union/design-input.json')
+        self.assertEqual(packet['required_cases'], ['API-01', 'API-02'])
+        self.assertEqual(packet['planned_automation_cases'], ['API-01', 'API-02'])
+        self.assertIn('"planned_automation_cases": ["API-01", "API-02"]', invoke.call_args.args[3])
