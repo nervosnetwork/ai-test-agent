@@ -514,29 +514,49 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("- 复用与落点：", full_template)
         self.assertIn("Minimize changes:", agents)
 
-    def test_design_checker_warns_when_verification_design_omits_placement(self) -> None:
+    def test_design_checker_warns_when_verification_design_omits_or_keeps_placeholder_placement(
+        self,
+    ) -> None:
         example = (ROOT / "templates" / "examples" / "rpc-submit-transaction-review.md").read_text(
             encoding="utf-8"
         )
-        without_placement = "\n".join(
-            line for line in example.splitlines() if not line.startswith("- 复用与落点：")
-        ) + "\n"
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / "reviews").mkdir()
-            (root / "reviews" / "sample.md").write_text(without_placement, encoding="utf-8")
-            checked = run(
-                str(ROOT / "scripts" / "check_test_design.py"),
-                "--root",
-                str(root),
-                "--review",
-                "reviews/sample.md",
-                "--json",
+        full_template = (ROOT / "templates" / "test-review-full.md").read_text(encoding="utf-8")
+        placeholder_line = next(
+            line for line in full_template.splitlines() if line.startswith("- 复用与落点：")
+        )
+        variants = {
+            "missing": "\n".join(
+                line for line in example.splitlines() if not line.startswith("- 复用与落点：")
             )
-            self.assertEqual(checked.returncode, 0, checked.stdout)
-            report = json.loads(checked.stdout)
-            self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
-            self.assertTrue(any("复用与落点" in warning for warning in report["warnings"]))
+            + "\n",
+            "empty": "\n".join(
+                "- 复用与落点：" if line.startswith("- 复用与落点：") else line
+                for line in example.splitlines()
+            )
+            + "\n",
+            "placeholder": "\n".join(
+                placeholder_line if line.startswith("- 复用与落点：") else line
+                for line in example.splitlines()
+            )
+            + "\n",
+        }
+        for label, content in variants.items():
+            with self.subTest(variant=label), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "reviews").mkdir()
+                (root / "reviews" / "sample.md").write_text(content, encoding="utf-8")
+                checked = run(
+                    str(ROOT / "scripts" / "check_test_design.py"),
+                    "--root",
+                    str(root),
+                    "--review",
+                    "reviews/sample.md",
+                    "--json",
+                )
+                self.assertEqual(checked.returncode, 0, checked.stdout)
+                report = json.loads(checked.stdout)
+                self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
+                self.assertTrue(any("复用与落点" in warning for warning in report["warnings"]))
 
 
 if __name__ == "__main__":

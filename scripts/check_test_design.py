@@ -41,9 +41,15 @@ def tree_case_ids(line: str, known) -> set[str]:
 
 
 def has_placement(text: str) -> bool:
-    """Whether 验证设计 contains a nonempty 复用与落点 line."""
+    """Whether 验证设计 contains a nonempty, non-placeholder 复用与落点 line."""
     verify = section(text, "验证设计")
-    return bool(verify and re.search(rf"(?m)^{ITEM}复用与落点[ \t]*[:：][ \t]*\S", verify))
+    if not verify:
+        return False
+    match = re.search(rf"(?m)^{ITEM}复用与落点[ \t]*[:：][ \t]*(.+)$", verify)
+    if not match:
+        return False
+    value = match.group(1).strip()
+    return bool(value) and not (value.startswith("[") and value.endswith("]"))
 
 
 def check_design(root: Path, reviews: list[str]) -> dict:
@@ -169,7 +175,7 @@ def check_design(root: Path, reviews: list[str]) -> dict:
             missing_placement.append(name)
             if section(text, "验证设计") is not None:
                 warnings.append(
-                    f"{name}: 验证设计 lacks 复用与落点; state reused existing tests/classes "
+                    f"{name}: 验证设计 lacks a filled 复用与落点; state reused existing tests/classes "
                     "or inspected target-directory classes before proposing new files"
                 )
         cases.update(local)
