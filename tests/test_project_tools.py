@@ -539,6 +539,11 @@ class SkillContractTests(unittest.TestCase):
                 for line in example.splitlines()
             )
             + "\n",
+            "html_comment": "\n".join(
+                "- 复用与落点：<!-- 待扫描后填写 -->" if line.startswith("- 复用与落点：") else line
+                for line in example.splitlines()
+            )
+            + "\n",
         }
         for label, content in variants.items():
             with self.subTest(variant=label), tempfile.TemporaryDirectory() as temporary:
@@ -557,6 +562,52 @@ class SkillContractTests(unittest.TestCase):
                 report = json.loads(checked.stdout)
                 self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
                 self.assertTrue(any("复用与落点" in warning for warning in report["warnings"]))
+
+        valid_variants = {
+            "worked_example": example,
+            "reference_link": "\n".join(
+                "- 复用与落点：[复用既有 TestSubmitTransaction 类][rpc-test]"
+                if line.startswith("- 复用与落点：")
+                else line
+                for line in example.splitlines()
+            )
+            + "\n\n[rpc-test]: tests/test_submit_transaction.py\n",
+        }
+        for label, content in valid_variants.items():
+            with self.subTest(valid=label), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "reviews").mkdir()
+                (root / "reviews" / "sample.md").write_text(content, encoding="utf-8")
+                checked = run(
+                    str(ROOT / "scripts" / "check_test_design.py"),
+                    "--root",
+                    str(root),
+                    "--review",
+                    "reviews/sample.md",
+                    "--json",
+                )
+                self.assertEqual(checked.returncode, 0, checked.stdout)
+                report = json.loads(checked.stdout)
+                self.assertEqual(report["missing_placement"], [])
+                self.assertEqual(report["warnings"], [])
+
+        without_verify_section = example.split("\n## 验证设计\n", 1)[0] + "\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "reviews").mkdir()
+            (root / "reviews" / "sample.md").write_text(without_verify_section, encoding="utf-8")
+            checked = run(
+                str(ROOT / "scripts" / "check_test_design.py"),
+                "--root",
+                str(root),
+                "--review",
+                "reviews/sample.md",
+                "--json",
+            )
+            self.assertEqual(checked.returncode, 0, checked.stdout)
+            report = json.loads(checked.stdout)
+            self.assertEqual(report["missing_placement"], ["reviews/sample.md"])
+            self.assertEqual(report["warnings"], [])
 
 
 if __name__ == "__main__":

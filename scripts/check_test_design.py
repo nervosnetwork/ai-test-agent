@@ -48,8 +48,12 @@ def has_placement(text: str) -> bool:
     match = re.search(rf"(?m)^{ITEM}复用与落点[ \t]*[:：][ \t]*(.+)$", verify)
     if not match:
         return False
-    value = match.group(1).strip()
-    return bool(value) and not (value.startswith("[") and value.endswith("]"))
+    value = re.sub(r"<!--.*?-->", "", match.group(1)).strip()
+    if not value:
+        return False
+    # Reject single-bracket template placeholders like `[优先原地扩展...]`,
+    # while allowing Markdown inline/reference links such as `[text](url)` or `[text][ref]`.
+    return not re.fullmatch(r"\[[^\[\]]+\]", value)
 
 
 def check_design(root: Path, reviews: list[str]) -> dict:

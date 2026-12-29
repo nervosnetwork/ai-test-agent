@@ -54,7 +54,9 @@ Intent-preserving maintenance and impact-only questions do not replay these gate
 
 Compact work uses conversation confirmations, not a new approval ledger. The bundled full PR-v2 CLI
 records G1 and evidence; G2 is enforced by these skill instructions, not a new CLI transition.
-Similarly, `check_test_design.py` warns on missing or placeholder 复用与落点 and the CLI passes
-`cwd`, `command` and `planned_automation_cases` to B, while `design-review.schema.json` v2.0 does
-not add a schema-level placement gate for imported `--evidence`.
+Similarly, `check_test_design.py` warns when `## 验证设计` exists with a missing or placeholder
+复用与落点 (legacy reviews without `## 验证设计` stay warning-free while recording
+`missing_placement` in JSON), and the CLI passes `cwd`, `command` and `planned_automation_cases` to
+B, while `design-review.schema.json` v2.0 does not add a schema-level placement gate for imported
+`--evidence`.
 `implemented`, process exit 0 and report status labels never substitute for the user's G2 confirmation.

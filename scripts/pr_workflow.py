@@ -126,10 +126,11 @@ def review(root, state, reports, args):
                        "Use gap or unanalysed for missing/partial Specs or unread inputs and link a finding; these block G1. "
                        "Use out_of_scope only for a justified slice exclusion with the affected behavior and next review destination; "
                        "it requires a human scope decision and never counts as whole-diff coverage. "
-                       "When automation is planned (including planned_automation_cases or follow-up implementation), also verify "
-                       "复用与落点 (minimal-change placement) against the target test directory and actual runner/CI selector "
-                       "(cwd/command), reporting missing/placeholder placement plans, avoidable new files/classes/harnesses, "
-                       "or uncollected selectors as findings. "
+                       "When automation is planned (cover planned_automation_cases — required_cases union P0 — plus any additional "
+                       "P1/P2 Cases planned for implementation in the review documents), verify 复用与落点 (minimal-change placement) "
+                       "against the target test directory, local runner command (cwd/command), and CI job/runner selector config "
+                       "(record CI selector verification as unknown if CI config is unreadable), reporting missing/placeholder "
+                       "placement plans, avoidable new files/classes/harnesses, or uncollected selectors as findings. "
                        "Retain exact Case/Spec acknowledgements as a separate forward check. ")
         else:
             prompt += ("Locate an oracle independent of the production operation under test, the real entry point, "

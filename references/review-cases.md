@@ -30,8 +30,9 @@ diff, as the template does. The checker validates links, not section order.
 
 A Spec is a rule, not a Case. One Spec covers the Cases that share the rule and its source; split
 when either differs, and never restate each Case as its own Spec. Write Spec fields as list items
-so they render on separate lines. Legacy reviews stay valid: the checker only warns about a
-missing 导读 or an uncollected `待确认`.
+so they render on separate lines. Legacy reviews stay valid: the checker warns on a missing 导读,
+an uncollected `待确认`, or a `## 验证设计` section missing a filled 复用与落点 (reviews without
+`## 验证设计` stay warning-free while recording `missing_placement` in JSON).
 
 Describe independent expected values, actual entry, fresh observation, claimed verification layer
 and minimal-change reuse/placement (which existing tests/classes in the target directory were checked
